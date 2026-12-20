@@ -26,39 +26,53 @@ identical code path — **not** by quoting published figures.
 | FPGA-example4 | 844,184 | 843,578 | 8,174,005 | **7,852,122** | 3.9% | 6,890 s |
 
 Runtimes are wall-clock for the refinement stage only (the GP+LG input is loaded
-from disk). They are well below the configured Stage B budget of 8,100 s, because
-the batched search converges and triggers early stopping.
+from disk). On the Stage B benchmarks (example2–4) they stay below the configured
+8,100 s DP budget because the batched search converges and triggers early stopping;
+example1 runs the Stage A schedule (1,200 + 600 + 300 s DP rounds plus three swap
+passes), which it uses in full.
 
 **Setup**: single NVIDIA P102-100 (10.7 GB) GPU, Python 3.11, PyTorch 2.8.0+cu128 (CUDA 12.8).
 
 ### The final DP round consistently degrades the solution
 
 In **all five** random-seed runs, the third detailed-placement round made the
-placement *worse* than its input (by 6–99 HPWL). We therefore return the
-**best-so-far** placement rather than the last one (`_v3_run_best.py`). This costs
-nothing in runtime and:
+placement *worse* than its input (by 6–99 HPWL: 8,112→8,169, 8,125→8,209,
+8,151→8,250, 8,183→8,265, 8,110→8,116). We therefore return the **best-so-far**
+placement rather than the last one (`_v3_run_best.py`). This costs nothing in
+runtime and, within the same five runs:
 
-- improves the mean from 8,201 ± 53 (25.3%) to **8,136 ± 31 (25.9%)**
-- halves the seed-to-seed spread (±0.49 → ±0.28 percentage points)
+- improves the mean from 8,202 ± 61 (25.3%) to **8,136 ± 31 (25.9%)**
+- halves the seed-to-seed spread (±0.55 → ±0.28 percentage points)
 
-The same pattern is likely present in other multi-round refinement flows.
+(A separate five-seed batch run with the last-round runner gives 8,201 ± 53 — the
+same distribution within run-to-run noise.) The same pattern is likely present in
+other multi-round refinement flows.
 
 ### Why the baseline is re-measured
 
 Directional weights matter. On FPGA-example1, a commonly cited baseline figure is
 13,562; re-measuring DREAMPlaceFPGA's own output with the same metric gives
 **10,978** — a 19% difference. Quoting the published number would inflate the
-apparent gain from 25.3% to 39.5%. We therefore recompute the baseline in-repo.
+apparent gain from 25.9% to 40.0%. We therefore recompute the baseline in-repo.
 
 ### Quality–runtime trade-off
 
-Refinement is strongly front-loaded. On FPGA-example1:
+Refinement is strongly front-loaded. On FPGA-example1, the best-so-far HPWL against
+cumulative runtime of a single run (extracted from its per-iteration log):
 
-| Time (s) | 0 | 151 | 317 | 654 | 1374 | 2286 | 2613 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| HPWL | 10,978 | 10,523 | 8,419 | 8,381 | 8,248 | 8,210 | 8,209 |
+| Time (s) | HPWL | Improvement |
+|---:|---:|---:|
+| 0 | 10,978 | 0.0% |
+| 151 | 10,523 | 4.1% |
+| 318 | 8,419 | 23.3% |
+| 633 | 8,381 | 23.7% |
+| 1,523 | 8,248 | 24.9% |
+| 2,311 | 8,142 | 25.8% |
+| 2,610 | 8,142 | 25.8% |
 
-**92% of the total gain is obtained within the first 12% of the runtime.**
+**90% of the total gain is obtained within the first 12% of the runtime.** The last
+DP round of this run ended at 8,210, so the table reports the best-so-far envelope
+(8,142); the five-seed mean is 25.9% (see above).
 
 ![Quality-runtime trade-off on FPGA-example1 and per-benchmark improvement](assets/quality_runtime.png)
 
