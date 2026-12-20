@@ -29,6 +29,8 @@ Runtimes are wall-clock for the refinement stage only (the GP+LG input is loaded
 from disk). They are well below the configured Stage B budget of 8,100 s, because
 the batched search converges and triggers early stopping.
 
+**Setup**: single NVIDIA P102-100 (10.7 GB) GPU, Python 3.11, PyTorch 2.8.0+cu128 (CUDA 12.8).
+
 ### The final DP round consistently degrades the solution
 
 In **all five** random-seed runs, the third detailed-placement round made the
