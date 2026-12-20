@@ -95,6 +95,8 @@ DREAMPlaceFPGA (GP + Legalization)
 - DREAMPlaceFPGA, for GP+LG initial solutions
 - ISPD 2016 FPGA placement benchmarks (`FPGA-example1` ... `FPGA-example4`)
 
+---
+
 ## Paths and environment variables
 
 All machine-specific paths from the original experiment were removed; the old
@@ -108,6 +110,8 @@ All machine-specific paths from the original experiment were removed; the old
 | `SEED` | `_v3_run_seed.py`, `_v3_run_best.py` | base seed (rounds use `SEED`, `SEED+1`, `SEED+2`) | `42` |
 | `TIME_SCALE` | `_v3_run_seed.py`, `_v3_run_best.py` | scales the per-round time budgets | `1.0` |
 | `OUT_DIR` | `_v3_run_seed.py`, `_v3_run_best.py` | output directory | `./out` (`./out_best` for the best-so-far runner) |
+
+---
 
 ## Quick start
 
