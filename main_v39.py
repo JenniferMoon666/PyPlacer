@@ -30,7 +30,8 @@ from collections import defaultdict
 from numba import njit
 
 # ===== Setup DREAMPlaceFPGA import paths =====
-_dp_root = r'D:\Codes\VLSI\DeepSeek2\DREAMPlaceFPGA-local'
+# Override with the DPFPGA_ROOT env var; the default is the original author's layout.
+_dp_root = os.environ.get('DPFPGA_ROOT', r'D:\Codes\VLSI\DeepSeek2\DREAMPlaceFPGA-local')
 _dp_pkg = os.path.join(_dp_root, 'dreamplacefpga')
 if _dp_root not in sys.path:
     sys.path.insert(0, _dp_root)
@@ -44,7 +45,7 @@ for _build_dir in ['build_cpu', 'build_v142_cuda', 'build_v142_fix7', 'build_v14
         sys.path.insert(0, _bd)
 
 _torch_lib = os.path.join(os.path.dirname(torch.__file__), 'lib')
-if os.path.exists(_torch_lib):
+if os.path.exists(_torch_lib) and hasattr(os, 'add_dll_directory'):
     os.add_dll_directory(_torch_lib)
 
 # Import DREAMPlaceFPGA modules
@@ -69,7 +70,7 @@ except ImportError as e:
     print("[V39] Falling back to BFS legalization")
 
 # Import DREAMPlaceFPGA C++ MCF module (from the old path)
-_dp_main = r'D:\Codes\VLSI\DREAMPlaceFPGA-main'
+_dp_main = os.environ.get('DPFPGA_MAIN', r'D:\Codes\VLSI\DREAMPlaceFPGA-main')
 if _dp_main not in sys.path:
     sys.path.insert(0, _dp_main)
 
@@ -1106,7 +1107,7 @@ def load_dpfpga_placement(bm, pl_file):
 
 def run_dpfpga_gp_lg(benchmark_name, benchmark_dir):
     """Run DREAMPlaceFPGA's GP+LG flow and return the output .final.pl file path."""
-    dp_root = r'D:\Codes\VLSI\DeepSeek2\DREAMPlaceFPGA-local'
+    dp_root = _dp_root
 
     # Check for existing results first (avoid re-running)
     result_dir = os.path.join(dp_root, 'results', benchmark_name)
@@ -1766,7 +1767,9 @@ def main():
         print(f"GPU: {torch.cuda.get_device_name(0)}")
         print(f"GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
 
-    benchmark_base = r"D:\Codes\VLSI\DREAMPlaceFPGA-main\benchmarks\sample_ispd2016_benchmarks"
+    benchmark_base = os.environ.get(
+        'PYPLACER_BENCHMARKS',
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks'))
     output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
     os.makedirs(output_dir, exist_ok=True)
 

@@ -1389,7 +1389,9 @@ def main():
         print(f"GPU: {torch.cuda.get_device_name(0)}")
         print(f"GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
 
-    benchmark_base = r"D:\Codes\VLSI\DREAMPlaceFPGA-main\benchmarks\sample_ispd2016_benchmarks"
+    benchmark_base = os.environ.get(
+        'PYPLACER_BENCHMARKS',
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks'))
     output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
     os.makedirs(output_dir, exist_ok=True)
 

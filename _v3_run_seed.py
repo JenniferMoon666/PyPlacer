@@ -1,9 +1,9 @@
-import sys as _sys
-_sys.path.insert(0, r"D:\Codes\VLSI\PyPlacer_v3_freeze")
 import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 _TS   = float(_os.environ.get("TIME_SCALE", "1.0"))
 _SEED = int(_os.environ.get("SEED", "42"))
-_OUT  = _os.environ.get("OUT_DIR", r"E:\Workbuddy AI\Paper Use\_runs")
+_OUT  = _os.environ.get("OUT_DIR", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "out"))
 """PyPlacer V3 Freeze: DPFPGA GP+LG + GPU-accelerated DP
 
 V3 FREEZE STRATEGY:
@@ -1402,7 +1402,9 @@ def main():
         print(f"GPU: {torch.cuda.get_device_name(0)}")
         print(f"GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
 
-    benchmark_base = r"D:\Codes\VLSI\DREAMPlaceFPGA-main\benchmarks\sample_ispd2016_benchmarks"
+    benchmark_base = os.environ.get(
+        'PYPLACER_BENCHMARKS',
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmarks'))
     output_dir = _OUT
     os.makedirs(output_dir, exist_ok=True)
 

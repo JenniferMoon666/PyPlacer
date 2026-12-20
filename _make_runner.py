@@ -1,16 +1,26 @@
-SRC_DIR = r"D:\Codes\VLSI\PyPlacer_v3_freeze"
-OUT_DIR_DEFAULT = r"E:\Workbuddy AI\Paper Use\_runs"
+"""Regenerate _v3_run_seed.py from main_v3_freeze.py.
 
-with open(SRC_DIR + r"\main_v3_freeze.py", encoding="utf-8") as f:
+The generated runner exposes SEED / TIME_SCALE / OUT_DIR environment variables
+(see README "Reproducing the multi-seed experiment").  Run from anywhere:
+
+    python _make_runner.py
+
+Writes _v3_run_seed.py next to this script.
+"""
+import os
+
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+
+with open(os.path.join(SRC_DIR, "main_v3_freeze.py"), encoding="utf-8") as f:
     src = f.read()
 
 header = (
-    'import sys as _sys\n'
-    '_sys.path.insert(0, r"' + SRC_DIR + '")\n'
     'import os as _os\n'
+    'import sys as _sys\n'
+    '_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))\n'
     '_TS   = float(_os.environ.get("TIME_SCALE", "1.0"))\n'
     '_SEED = int(_os.environ.get("SEED", "42"))\n'
-    '_OUT  = _os.environ.get("OUT_DIR", r"' + OUT_DIR_DEFAULT + '")\n'
+    '_OUT  = _os.environ.get("OUT_DIR", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "out"))\n'
 )
 src = header + src
 
@@ -41,7 +51,8 @@ for old, new in REPLACEMENTS:
     assert old in src, "NOT FOUND: " + old[:70]
     src = src.replace(old, new)
 
-with open(r"E:\Workbuddy AI\Paper Use\_v3_run_seed.py", "w", encoding="utf-8") as f:
+out_path = os.path.join(SRC_DIR, "_v3_run_seed.py")
+with open(out_path, "w", encoding="utf-8") as f:
     f.write(src)
 
-print("OK: _v3_run_seed.py generated, %d patches applied" % len(REPLACEMENTS))
+print("OK: %s generated, %d patches applied" % (out_path, len(REPLACEMENTS)))

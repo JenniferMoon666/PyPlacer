@@ -58,6 +58,8 @@ Refinement is strongly front-loaded. On FPGA-example1:
 
 **92% of the total gain is obtained within the first 12% of the runtime.**
 
+![Quality-runtime trade-off on FPGA-example1 and per-benchmark improvement](assets/quality_runtime.png)
+
 ---
 
 ## Method
@@ -89,14 +91,34 @@ DREAMPlaceFPGA (GP + Legalization)
 - Python 3.11+
 - PyTorch 2.8.0+ (CUDA recommended)
 - NumPy
+- Numba (`pip install -r requirements.txt` covers the three above)
 - DREAMPlaceFPGA, for GP+LG initial solutions
-- ISPD 2016 FPGA placement benchmarks
+- ISPD 2016 FPGA placement benchmarks (`FPGA-example1` ... `FPGA-example4`)
 
----
+## Paths and environment variables
+
+All machine-specific paths from the original experiment were removed; the old
+`D:\` values remain only as fallbacks. Override them with:
+
+| Variable | Used by | Meaning | Default |
+|---|---|---|---|
+| `PYPLACER_BENCHMARKS` | all entry points | directory holding `FPGA-example1/` ... `FPGA-example4/` | `./benchmarks` next to the script |
+| `DPFPGA_ROOT` | `main_v39.py` (imports + GP/LG) | DREAMPlaceFPGA(-local) checkout with compiled ops | original author path |
+| `DPFPGA_MAIN` | `main_v39.py` (optional `legalize_cpp` op) | secondary DREAMPlaceFPGA checkout | original author path |
+| `SEED` | `_v3_run_seed.py`, `_v3_run_best.py` | base seed (rounds use `SEED`, `SEED+1`, `SEED+2`) | `42` |
+| `TIME_SCALE` | `_v3_run_seed.py`, `_v3_run_best.py` | scales the per-round time budgets | `1.0` |
+| `OUT_DIR` | `_v3_run_seed.py`, `_v3_run_best.py` | output directory | `./out` (`./out_best` for the best-so-far runner) |
 
 ## Quick start
 
 ```bash
+pip install -r requirements.txt
+
+# 0. Point the code at your benchmark copy (or place the four dirs in ./benchmarks)
+export PYPLACER_BENCHMARKS=/path/to/sample_ispd2016_benchmarks
+# Only needed if the script should run DREAMPlaceFPGA GP+LG itself:
+export DPFPGA_ROOT=/path/to/DREAMPlaceFPGA-local
+
 # 1. Produce (or reuse) DREAMPlaceFPGA's legalized placement
 #    Outputs: DREAMPlaceFPGA-local/results/FPGA-example1.final.pl
 
@@ -150,6 +172,10 @@ main_v39.py           Core modules: WindowDP, GPUBatchDP, GPUHPWLTracker
 main_v3_freeze.py     Main entry point (V3 freeze)
 main_v41.py           GPUBatchDP implementation
 _v3_run_seed.py       Parameterised runner (seed / time-scale / output dir)
+_v3_run_best.py       Same runner + best-so-far fallback (returns best DP round)
+_make_runner.py       Regenerates _v3_run_seed.py from main_v3_freeze.py
+assets/               Figures used in this README
+requirements.txt      Python dependencies
 ```
 
 ---
